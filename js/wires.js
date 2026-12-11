@@ -102,7 +102,7 @@ export function montarPainel(raiz, ctx) {
     function desenharPistas() {
       limpar(painelPistas);
       painelPistas.append(h('h3', {}, n('painel.pistasTitulo')));
-      const lib = ctx.pistasLiberadas();
+      const lib = ctx.pistasDoCaderno(); // o painel usa só o caderno do caçador
       if (!lib.length) painelPistas.append(h('p', {}, T.pistaNaoDisponivel));
       const lista = h('ul', {});
       for (const p of lib) {

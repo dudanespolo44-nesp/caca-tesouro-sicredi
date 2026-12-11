@@ -1,18 +1,21 @@
 [
   {
     "id": "p1",
+    "npc": "otavio",
     "texto": "Na cooperativa, quem decide é o associado, não quem tem mais capital.",
     "fiosDescartados": ["vermelho"],
     "disponivelApos": "seguranca"
   },
   {
     "id": "p2",
+    "npc": "rafael",
     "texto": "Os resultados são repartidos entre os associados, e não entregues a investidores de fora.",
     "fiosDescartados": ["azul"],
     "disponivelApos": "copa"
   },
   {
     "id": "p3",
+    "npc": "camila",
     "texto": "Em uma cooperativa, cada associado tem um voto, independentemente do valor da cota.",
     "textoParcial": "Em uma cooperativa, cada associado tem...",
     "fiosDescartados": [],

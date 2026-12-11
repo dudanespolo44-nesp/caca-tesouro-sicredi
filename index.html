@@ -16,6 +16,7 @@
     <span class="topo-item" id="topo-pontos" aria-live="polite"></span>
     <span class="topo-item" id="topo-progresso"></span>
     <span class="topo-botoes">
+      <button type="button" id="btn-caderno" aria-label="Abrir caderno do caçador, 0 pistas">📓 Caderno (0)</button>
       <button type="button" id="btn-narracao" aria-pressed="false" aria-label="Ativar narração em áudio">🔇 Narração</button>
       <button type="button" id="btn-config" aria-label="Abrir configurações">⚙ Configurações</button>
     </span>
@@ -37,6 +38,8 @@
   <dialog id="dlg-privacidade" aria-labelledby="dlg-priv-titulo"></dialog>
   <dialog id="dlg-equipe" aria-labelledby="dlg-equipe-titulo"></dialog>
   <dialog id="dlg-ranking" aria-labelledby="dlg-rank-titulo"></dialog>
+  <dialog id="dlg-caderno" aria-labelledby="dlg-caderno-titulo"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script type="module" src="js/main.js"></script>
 </body>

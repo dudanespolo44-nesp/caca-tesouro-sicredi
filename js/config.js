@@ -4,6 +4,9 @@ export const CONFIG = Object.freeze({
   // Em produção, mude para false.
   MODO_DESENVOLVIMENTO: true,
 
+  // true: desenha o grid isométrico, as alturas e os tiles bloqueados.
+  debugGrid: false,
+
   // PIN da "Área da equipe" (bônus de criatividade). Não é segurança real:
   // o jogo roda inteiro no navegador. Troque antes de usar em evento.
   PIN_EQUIPE: '943654',
@@ -14,4 +17,5 @@ export const CONFIG = Object.freeze({
   DURACAO_ESCANEAMENTO_MS: 4000,
   CRONOMETRO_SEGUNDOS: 90,
   RANKING_MAX: 10,
+  PASSO_MS: 120, // tempo para andar 1 tile
 });

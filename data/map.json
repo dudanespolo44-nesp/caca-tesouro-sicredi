@@ -1,0 +1,330 @@
+{
+  "versao": 1,
+  "largura": 26,
+  "altura": 25,
+  "tile": {
+    "w": 64,
+    "h": 32,
+    "alturaNivel": 16
+  },
+  "legenda": {
+    ".": null,
+    "p": "pedra",
+    "m": "madeira",
+    "o": "ouro"
+  },
+  "camadas": {
+    "chao": [
+      "..........................",
+      "...mmmmmm..mmmmmm..mmmmmm.",
+      "...mmmmmm..mmmmmm..mmmmmm.",
+      "...mmmmmm..mmmmmm..mmmmmm.",
+      "...mmmmmm..mmmmmm..mmmmmm.",
+      "...mmmmmm..mmmmmm..mmmmmm.",
+      ".....p.......p.......p....",
+      "pppppppppppppppppppppppppp",
+      "pppppppppppppppppppppppppp",
+      "pp...p.......p.......p....",
+      "pp.mmmmmm..mmmmmm..mmmmmm.",
+      "pp.mmmmmm..mmmmmm..mmmmmm.",
+      "pp.mmmmmm..mmmmmm..mmmmmm.",
+      "pp.mmmmmm..mmmmmm..mmmmmm.",
+      "pp.mmmmmm..mmmmmm..mmmmmm.",
+      "pp........................",
+      "pppppppppppppppppppppppppp",
+      "pppppppppppppppppppppppppp",
+      ".....p.......p............",
+      "...mmmmmm..mmmmmm..oooooo.",
+      "...mmmmmm..mmmmmm..oooooo.",
+      "...mmmmmm..mmmmmmmpoooooo.",
+      "...mmmmmm..mmmmmm..oooooo.",
+      "...mmmmmm..mmmmmm..oooooo.",
+      ".........................."
+    ],
+    "altura": [
+      "..........................",
+      "...000000..111111..111111.",
+      "...000000..111111..111111.",
+      "...000000..111111..111111.",
+      "...000000..111111..111111.",
+      "...000000..111111..111111.",
+      ".....0.......0.......0....",
+      "00000000000000000000000000",
+      "00000000000000000000000000",
+      "00...0.......0.......0....",
+      "00.111111..000000..111111.",
+      "00.111111..000000..111111.",
+      "00.111111..000000..111111.",
+      "00.111111..000000..111111.",
+      "00.111111..000000..111111.",
+      "00........................",
+      "00000000000000000000000000",
+      "00000000000000000000000000",
+      ".....0.......0............",
+      "...111111..111111..222222.",
+      "...111111..111111..222222.",
+      "...111111..11111111222222.",
+      "...111111..111111..222222.",
+      "...111111..111111..222222.",
+      ".........................."
+    ]
+  },
+  "escadas": [
+    {
+      "x": 13,
+      "y": 6,
+      "de": 0,
+      "para": 1,
+      "direcao": "NE",
+      "sala": "seguranca"
+    },
+    {
+      "x": 21,
+      "y": 6,
+      "de": 0,
+      "para": 1,
+      "direcao": "NE",
+      "sala": "cooperativismo"
+    },
+    {
+      "x": 21,
+      "y": 9,
+      "de": 0,
+      "para": 1,
+      "direcao": "SO",
+      "sala": "reunioes"
+    },
+    {
+      "x": 5,
+      "y": 9,
+      "de": 0,
+      "para": 1,
+      "direcao": "SO",
+      "sala": "atendimento"
+    },
+    {
+      "x": 5,
+      "y": 18,
+      "de": 0,
+      "para": 1,
+      "direcao": "SO",
+      "sala": "csc"
+    },
+    {
+      "x": 13,
+      "y": 18,
+      "de": 0,
+      "para": 1,
+      "direcao": "SO",
+      "sala": "painel"
+    },
+    {
+      "x": 18,
+      "y": 21,
+      "de": 1,
+      "para": 2,
+      "direcao": "SE",
+      "sala": "cofre"
+    }
+  ],
+  "portas": [
+    {
+      "x": 5,
+      "y": 6,
+      "sala": "recepcao",
+      "tipo": "dupla"
+    },
+    {
+      "x": 13,
+      "y": 9,
+      "sala": "copa",
+      "tipo": "dupla"
+    }
+  ],
+  "obstaculos": [
+    {
+      "x": 3,
+      "y": 1,
+      "tipo": "bau"
+    },
+    {
+      "x": 25,
+      "y": 7,
+      "tipo": "bau"
+    },
+    {
+      "x": 25,
+      "y": 17,
+      "tipo": "bau"
+    },
+    {
+      "x": 8,
+      "y": 14,
+      "tipo": "bau"
+    },
+    {
+      "x": 22,
+      "y": 21,
+      "tipo": "bau",
+      "variante": "tesouro"
+    },
+    {
+      "x": 0,
+      "y": 11,
+      "tipo": "selo",
+      "w": 2,
+      "h": 2,
+      "bloqueia": false
+    }
+  ],
+  "salas": [
+    {
+      "id": "recepcao",
+      "x": 3,
+      "y": 1,
+      "w": 6,
+      "h": 5,
+      "nivel": 0,
+      "rotulo": [6, 5]
+    },
+    {
+      "id": "seguranca",
+      "x": 11,
+      "y": 1,
+      "w": 6,
+      "h": 5,
+      "nivel": 1,
+      "rotulo": [14, 5]
+    },
+    {
+      "id": "cooperativismo",
+      "x": 19,
+      "y": 1,
+      "w": 6,
+      "h": 5,
+      "nivel": 1,
+      "rotulo": [22, 5]
+    },
+    {
+      "id": "reunioes",
+      "x": 19,
+      "y": 10,
+      "w": 6,
+      "h": 5,
+      "nivel": 1,
+      "rotulo": [22, 14]
+    },
+    {
+      "id": "copa",
+      "x": 11,
+      "y": 10,
+      "w": 6,
+      "h": 5,
+      "nivel": 0,
+      "rotulo": [14, 14]
+    },
+    {
+      "id": "atendimento",
+      "x": 3,
+      "y": 10,
+      "w": 6,
+      "h": 5,
+      "nivel": 1,
+      "rotulo": [6, 14]
+    },
+    {
+      "id": "csc",
+      "x": 3,
+      "y": 19,
+      "w": 6,
+      "h": 5,
+      "nivel": 1,
+      "rotulo": [6, 23]
+    },
+    {
+      "id": "painel",
+      "x": 11,
+      "y": 19,
+      "w": 6,
+      "h": 5,
+      "nivel": 1,
+      "rotulo": [14, 23]
+    },
+    {
+      "id": "cofre",
+      "x": 19,
+      "y": 19,
+      "w": 6,
+      "h": 5,
+      "nivel": 2,
+      "rotulo": [22, 23]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "helena",
+      "sala": "recepcao",
+      "x": 6,
+      "y": 2,
+      "olhar": "SO",
+      "mesa": { "x": 6, "y": 3 }
+    },
+    {
+      "id": "otavio",
+      "sala": "seguranca",
+      "x": 14,
+      "y": 2,
+      "olhar": "SO",
+      "mesa": { "x": 14, "y": 3 }
+    },
+    {
+      "id": "marta",
+      "sala": "cooperativismo",
+      "x": 22,
+      "y": 2,
+      "olhar": "SO",
+      "mesa": { "x": 22, "y": 3 }
+    },
+    {
+      "id": "bruno",
+      "sala": "reunioes",
+      "x": 22,
+      "y": 11,
+      "olhar": "SO",
+      "mesa": { "x": 22, "y": 12 }
+    },
+    {
+      "id": "rafael",
+      "sala": "copa",
+      "x": 14,
+      "y": 11,
+      "olhar": "SO",
+      "mesa": { "x": 14, "y": 12 }
+    },
+    {
+      "id": "camila",
+      "sala": "atendimento",
+      "x": 6,
+      "y": 11,
+      "olhar": "SO",
+      "mesa": { "x": 6, "y": 12 }
+    },
+    {
+      "id": "ana",
+      "sala": "csc",
+      "x": 6,
+      "y": 20,
+      "olhar": "SO",
+      "mesa": { "x": 6, "y": 21 }
+    },
+    {
+      "id": "estevao",
+      "sala": "painel",
+      "x": 14,
+      "y": 20,
+      "olhar": "SO",
+      "mesa": { "x": 14, "y": 21 }
+    }
+  ],
+  "inicio": { "x": 1, "y": 8 }
+}

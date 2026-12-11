@@ -1,0 +1,151 @@
+{
+  "_status": "Falas redigidas pela equipe de desenvolvimento. PENDENTE_VALIDACAO com a equipe Sicredi. O conteúdo educativo das perguntas fica em quizzes.json.",
+  "helena": {
+    "nome": "Helena",
+    "recepcao": {
+      "abertura": [
+        { "fala": "Olá, {nome}! Eu sou a Helena, da Recepção. Seja bem-vindo à caça ao tesouro." },
+        { "fala": "Cada sala tem alguém esperando por você, e elas abrem em ordem. Quando você termina uma etapa, a escada ou a porta da próxima sala é liberada." },
+        { "fala": "Repare no balão sobre cada pessoa: \"!\" quer dizer que há algo novo para você, e \"✓\" que aquela etapa já foi feita. Comece pela Segurança, com o Otávio." },
+        { "acao": "recepcao" }
+      ],
+      "concluido": [
+        { "fala": "Seu registro já está feito, {nome}. O Otávio espera por você na Segurança." }
+      ]
+    },
+    "bloqueado": [{ "fala": "Volte mais tarde." }]
+  },
+  "otavio": {
+    "nome": "Otávio",
+    "seguranca": {
+      "abertura": [
+        { "fala": "Alto lá! Eu sou o Otávio, da Segurança. Seu acesso ainda não está liberado." },
+        { "fala": "Vamos gerar a sua credencial de caçador. É uma simulação rápida, e nenhuma imagem fica gravada." },
+        { "acao": "desafio1" }
+      ],
+      "encerramento": [
+        { "fala": "Credencial registrada! Antes de você ir, anote isto. Vai ser útil no fim da caçada." },
+        { "pista": "p1" },
+        { "fala": "A Marta, na Sala de Cooperativismo, vai pedir uma senha." }
+      ],
+      "concluido": [
+        { "fala": "Sua credencial está ativa. Boa caçada, {nome}!" }
+      ]
+    },
+    "bloqueado": [{ "fala": "Primeiro, passe na Recepção." }]
+  },
+  "marta": {
+    "nome": "Marta",
+    "cooperativismo": {
+      "abertura": [
+        { "fala": "Oi, {nome}! Sou a Marta. A porta daqui só abre com a senha certa." },
+        { "fala": "A senha é a resposta para a minha pergunta." },
+        { "pergunta": "q1" }
+      ],
+      "acerto": [
+        { "feedback": "acerto" },
+        { "fala": "Senha aceita! O Bruno precisa de ajuda na Sala de Reuniões." }
+      ],
+      "erro": [
+        { "feedback": "erro" },
+        { "fala": "Tudo bem errar: a porta abre mesmo assim, e agora você sabe a resposta. O Bruno precisa de ajuda na Sala de Reuniões." }
+      ],
+      "concluido": [
+        { "fala": "Você já passou por aqui, {nome}. Siga para a Sala de Reuniões." }
+      ]
+    },
+    "bloqueado": [{ "fala": "Ainda não é a sua vez nesta sala." }]
+  },
+  "bruno": {
+    "nome": "Bruno",
+    "reunioes": {
+      "abertura": [
+        { "fala": "Que bom que você chegou! Sou o Bruno. A ata da assembleia sumiu!" },
+        { "fala": "Preciso que você registre uma testemunha. Vou te mostrar como fazer." },
+        { "acao": "desafioFoto" }
+      ],
+      "encerramento": [
+        { "fala": "Testemunha registrada. Obrigado, {nome}! O Rafael, na Copa, tem a próxima senha." }
+      ],
+      "concluido": [
+        { "fala": "A ata está em ordem graças a você. O Rafael espera na Copa." }
+      ]
+    },
+    "bloqueado": [{ "fala": "Ainda não é a sua vez nesta sala." }]
+  },
+  "rafael": {
+    "nome": "Rafael",
+    "copa": {
+      "abertura": [
+        { "fala": "E aí, {nome}? Sou o Rafael. Pegue um café e responda a minha pergunta." },
+        { "pergunta": "q2" }
+      ],
+      "acerto": [{ "feedback": "acerto" }],
+      "erro": [{ "feedback": "erro" }],
+      "encerramento": [
+        { "fala": "Antes de você sair, tenho uma pista para o seu caderno." },
+        { "pista": "p2" },
+        { "fala": "A Camila está na Sala de Atendimento. Ela encontrou um mapa rasgado." }
+      ],
+      "concluido": [
+        { "fala": "O café acabou, mas a caçada continua! A Camila espera na Sala de Atendimento." }
+      ]
+    },
+    "bloqueado": [{ "fala": "Ainda não é a sua vez nesta sala." }]
+  },
+  "camila": {
+    "nome": "Camila",
+    "atendimento": {
+      "abertura": [
+        { "fala": "Oi, {nome}! Sou a Camila. Olhe só: o mapa do tesouro está rasgado." },
+        { "fala": "Para completar a parte que falta, precisamos encontrar alguém que contribui com a comunidade." },
+        { "acao": "desafioFoto" }
+      ],
+      "encerramento": [
+        { "fala": "Pronto, o mapa está remendado! Só que uma parte da pista ficou ilegível. Anote o que dá para ler." },
+        { "pista": "p3" },
+        { "fala": "Se precisar da pista inteira, o painel tem um botão de ajuda. A Ana, na Sala do CSC, guarda a última senha." }
+      ],
+      "concluido": [
+        { "fala": "O mapa está inteiro de novo. A Ana espera na Sala do CSC." }
+      ]
+    },
+    "bloqueado": [{ "fala": "Ainda não é a sua vez nesta sala." }]
+  },
+  "ana": {
+    "nome": "Ana",
+    "csc": {
+      "abertura": [
+        { "fala": "Olá, {nome}! Sou a Ana, da Sala do CSC. Falta pouco para o cofre." },
+        { "pergunta": "q3" }
+      ],
+      "acerto": [{ "feedback": "acerto" }],
+      "erro": [{ "feedback": "erro" }],
+      "encerramento": [
+        { "resumoQuiz": true },
+        { "fala": "O Estevão está na Sala do Painel. Leve o seu caderno de pistas." }
+      ],
+      "concluido": [
+        { "fala": "Você já tem todas as senhas. O Estevão espera na Sala do Painel." }
+      ]
+    },
+    "bloqueado": [{ "fala": "Ainda não é a sua vez nesta sala." }]
+  },
+  "estevao": {
+    "nome": "Estevão",
+    "painel": {
+      "abertura": [
+        { "fala": "Cuidado, {nome}! Sou o Estevão. O painel que protege o cofre está armado." },
+        { "fala": "Use as pistas do seu caderno para descobrir qual fio cortar. Você tem duas tentativas." },
+        { "acao": "painel" }
+      ],
+      "encerramento": [
+        { "fala": "O painel está encerrado. O cofre fica logo ali, subindo a escada." }
+      ],
+      "concluido": [
+        { "fala": "O caminho até o cofre está livre. Vá em frente!" }
+      ]
+    },
+    "bloqueado": [{ "fala": "Ainda não é a sua vez nesta sala." }]
+  }
+}

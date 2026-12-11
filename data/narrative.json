@@ -8,7 +8,24 @@
     "dica": "Pressione Enter, Espaço ou Esc para pular."
   },
   "mapa": {
-    "titulo": "Mapa do escritório"
+    "titulo": "Mapa do escritório",
+    "canvasRotulo": "Mapa isométrico do escritório, com nove salas em plataformas ligadas por escadas e portas. Para jogar sem o mapa, use a lista de salas abaixo dele.",
+    "ajuda": "Setas ou WASD para andar (↑ sobe à direita, ← sobe à esquerda). Enter conversa com quem estiver ao seu lado. Também dá para clicar ou tocar no chão, numa pessoa ou numa sala da lista.",
+    "listaSalas": "Ir até uma sala",
+    "voceEsta": "Você está em: {sala}.",
+    "corredor": "Você está no corredor.",
+    "npcPerto": "{npc} está ao seu lado. Pressione Enter para conversar.",
+    "ninguemPerto": "Não há ninguém ao seu lado para conversar.",
+    "semCaminho": "Não há caminho até {sala} agora.",
+    "bloqueada": "{sala} está bloqueada. Conclua a etapa anterior.",
+    "objetivo": "Próximo objetivo: {sala}, {etapa}.",
+    "direcoes": {
+      "NE": "Andar para cima, à direita",
+      "SE": "Andar para baixo, à direita",
+      "SO": "Andar para baixo, à esquerda",
+      "NO": "Andar para cima, à esquerda"
+    },
+    "conversar": "Conversar"
   },
   "salas": {
     "recepcao": "Recepção",
@@ -77,7 +94,11 @@
     "instrucao": "Para continuar, gere a sua credencial de caçador. Ative a câmera, posicione o rosto dentro da moldura e aguarde a contagem.",
     "simulacao": "Isto é uma simulação visual. Nenhuma imagem é analisada, guardada ou enviada, e nenhum rosto é reconhecido.",
     "guia": "Posicione o rosto dentro do círculo",
-    "scan": ["Mapeando traços...", "Gerando credencial...", "Verificando..."],
+    "scan": [
+      "Mapeando traços...",
+      "Gerando credencial...",
+      "Verificando..."
+    ],
     "sucesso": "Credencial gerada com sucesso, {nome}! Bem-vindo à equipe de segurança do escritório.",
     "fallback": "Sem câmera? Sem problema. Um agente de segurança pode registrar sua credencial manualmente.",
     "cameraAtiva": "Câmera ativa."
@@ -117,11 +138,6 @@
     "perguntaExtra": "Como essa pessoa contribui para a comunidade?",
     "alternativoPergunta": "Em uma frase, que ação você faria para ajudar a comunidade ao seu redor?"
   },
-  "quiz": {
-    "instrucao": "Responda para liberar o caminho.",
-    "pontosAcerto": "+100 pontos",
-    "erroSemPontos": "0 ponto, mas você segue em frente."
-  },
   "painel": {
     "titulo": "Sala do Painel: desarme os fios",
     "avisoTitulo": "Aviso de conteúdo",
@@ -131,14 +147,26 @@
     "erro": "Boom! O escritório foi pelos ares, mas a equipe de reconstrução já está a caminho. Tente de novo.",
     "erroFinal": "Boom! O escritório foi pelos ares, mas a equipe de reconstrução já está a caminho. As tentativas acabaram, mas o caminho até o cofre está liberado, sem o bônus de desarme.",
     "explosaoAlt": "Desenho animado de uma explosão com a palavra BOOM",
-    "pistasTitulo": "Pistas",
+    "pistasTitulo": "Pistas do caderno",
     "pistaParcialDica": "Pista incompleta. Peça ajuda para ver a pista inteira."
   },
   "fios": {
-    "vermelho": { "nome": "Vermelho", "etiqueta": "Decide quem tem mais capital" },
-    "azul": { "nome": "Azul", "etiqueta": "Resultados vão para investidores de fora" },
-    "amarelo": { "nome": "Amarelo", "etiqueta": "Cada associado tem um voto" },
-    "verde": { "nome": "Verde", "etiqueta": "O voto depende do valor da cota" }
+    "vermelho": {
+      "nome": "Vermelho",
+      "etiqueta": "Decide quem tem mais capital"
+    },
+    "azul": {
+      "nome": "Azul",
+      "etiqueta": "Resultados vão para investidores de fora"
+    },
+    "amarelo": {
+      "nome": "Amarelo",
+      "etiqueta": "Cada associado tem um voto"
+    },
+    "verde": {
+      "nome": "Verde",
+      "etiqueta": "O voto depende do valor da cota"
+    }
   },
   "final": {
     "titulo": "O cofre se abriu!",
@@ -151,5 +179,30 @@
   },
   "config": {
     "titulo": "Configurações"
+  },
+  "npcs": {
+    "helena": "Helena",
+    "otavio": "Otávio",
+    "marta": "Marta",
+    "bruno": "Bruno",
+    "rafael": "Rafael",
+    "camila": "Camila",
+    "ana": "Ana",
+    "estevao": "Estevão"
+  },
+  "dialogo": {
+    "continuar": "Continuar",
+    "fechar": "Fechar conversa",
+    "respostaCorreta": "A resposta correta era {letra}) {texto}",
+    "pontosAcerto": "+100 pontos",
+    "pontosErro": "0 ponto, mas você segue em frente.",
+    "pistaAnotada": "Pista anotada no caderno:"
+  },
+  "caderno": {
+    "titulo": "Caderno do caçador",
+    "vazio": "Nenhuma pista ainda. Converse com as pessoas do escritório.",
+    "novaPista": "Nova pista no caderno!",
+    "entreguePor": "Entregue por {npc}",
+    "incompleta": "Pista incompleta. Peça ajuda no painel para ver a pista inteira."
   }
 }

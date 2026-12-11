@@ -1,33 +1,49 @@
-// Orquestração: telas, carga de dados, etapas, transições, configurações e tela final.
+// Orquestração: telas, carga de dados, conversas, etapas, transições, configurações e tela final.
 import { CONFIG } from './config.js';
 import { h, limpar, focarTitulo, anunciar, ligarNarracao, narracaoDisponivel, narrar, tocarSom } from './dom.js';
 import { T, definirNarrativa, n } from './i18n-pt.js';
 import * as G from './game.js';
-import { criarMapaView } from './map.js';
+import { carregarMapa } from './map.js';
+import { carregarAssets } from './assets.js';
+import { criarMundo } from './mundo.js';
+import { abrirCaixaDialogo } from './dialogo.js';
+import { abrirCaderno, textoDaPista } from './caderno.js';
 import { montarDesafio1, montarDesafioFoto } from './camera.js';
-import { montarQuiz } from './quiz.js';
 import { montarPainel } from './wires.js';
 import { lerRanking, salvarNoRanking, rankingEmMemoria } from './storage.js';
 
 const $ = (id) => document.getElementById(id);
 const TELAS = ['tela-boas-vindas', 'tela-pergaminho', 'tela-mapa', 'tela-etapa', 'tela-transicao', 'tela-final'];
 
-let dados = null; // { quizzes, pistas }
+let dados = null; // { quizzes, pistas, dialogos, mapa, bib }
 let estado = null;
-let mapa = null;
+let mundo = null;
 let limparEtapa = null;
-let etapaAtual = null;
+let conversaAberta = false;
 let privacidadeAceita = false; // vale só durante a sessão, em memória
 let semTempo = false;
 let narracaoLigada = false;
 let ultimoNome = '';
+let pistasVistas = 0;
+let avisoMapa = null;
+let objetivoMapa = null;
+let timerToast = null;
 
 // ---------- Utilidades ----------
 
 function mostrar(id) {
   for (const t of TELAS) $(t).hidden = t !== id;
   $('topo').hidden = id === 'tela-boas-vindas' || id === 'tela-pergaminho';
+  if (id !== 'tela-mapa' && mundo) mundo.parar();
   window.scrollTo(0, 0);
+}
+
+function toast(texto) {
+  const el = $('toast');
+  el.textContent = texto;
+  el.hidden = false;
+  clearTimeout(timerToast);
+  timerToast = setTimeout(() => { el.hidden = true; }, 3500);
 }
 
 function atualizarTopo() {
@@ -35,6 +51,15 @@ function atualizarTopo() {
   $('topo-nome').textContent = T.caçador(estado.nome);
   $('topo-pontos').textContent = T.pontos(estado.pontos);
   $('topo-progresso').textContent = T.progresso(G.progresso(estado));
+  const q = estado.caderno.length;
+  const btn = $('btn-caderno');
+  btn.textContent = T.caderno(q);
+  btn.setAttribute('aria-label', T.cadernoRotulo(q));
+  if (q > pistasVistas) {
+    pistasVistas = q;
+    btn.classList.add('novidade');
+    toast(n('caderno.novaPista'));
+  }
 }
 
 function statusSala(id) {
@@ -50,6 +75,10 @@ function abrirDialogo(dlg, filhos) {
   limpar(dlg);
   dlg.append(...filhos.filter(Boolean));
   if (!dlg.open) dlg.showModal();
+}
+
+function avisarNoMapa(texto) {
+  if (avisoMapa) avisoMapa.textContent = texto;
 }
 
 // ---------- Boas-vindas ----------
@@ -88,8 +117,10 @@ function telaBoasVindas(nomeInicial = '') {
 
 function iniciarJogo(nome) {
   ultimoNome = nome;
-  estado = G.criarEstado(nome);
+  estado = G.criarEstado(nome, { pistas: dados.pistas });
   privacidadeAceita = false;
+  pistasVistas = 0;
+  $('btn-caderno').classList.remove('novidade');
   atualizarTopo();
   telaPergaminho();
 }
@@ -128,86 +159,139 @@ function telaPergaminho() {
 function telaMapa() {
   const tela = $('tela-mapa');
   limpar(tela);
-  const objetivo = h('p', { class: 'objetivo' });
-  const aviso = h('p', { class: 'mapa-aviso', role: 'status' });
-  const corpo = h('div', {});
-  tela.append(h('h1', { id: 'titulo-mapa' }, n('mapa.titulo')), objetivo, aviso, corpo);
+  objetivoMapa = h('p', { class: 'objetivo' });
+  avisoMapa = h('p', { class: 'mapa-aviso', role: 'status', 'aria-live': 'polite' });
+  const corpo = h('div', { class: 'mapa-corpo' });
+  tela.append(h('h1', { id: 'titulo-mapa', class: 'titulo-mapa' }, n('mapa.titulo')), objetivoMapa, avisoMapa, corpo);
 
-  if (mapa) mapa.destruir();
-  mapa = criarMapaView(corpo, {
-    ordem: G.ETAPAS,
-    nomeSala: (id) => n(`salas.${id}`),
+  if (mundo) mundo.destruir();
+  mundo = criarMundo(corpo, {
+    mapa: dados.mapa,
+    bib: dados.bib,
+    liberada: (sala) => G.estaDesbloqueada(estado, sala),
     status: statusSala,
-    ativo: () => !$('tela-mapa').hidden,
-    aviso: (t) => { aviso.textContent = t; },
-    aoEntrar: (id, st) => {
-      if (st === 'concluida') { aviso.textContent = T.salaConcluida(n(`salas.${id}`)); return; }
-      aviso.textContent = T.salaEntrando(n(`salas.${id}`));
-      iniciarEtapa(id);
+    indicador: (id) => G.indicadorNpc(estado, id),
+    nomeSala: (id) => n(`salas.${id}`),
+    nomeNpc: (id) => n(`npcs.${id}`),
+    ativo: () => !$('tela-mapa').hidden && !conversaAberta && !document.querySelector('dialog[open]'),
+    aviso: avisarNoMapa,
+    aoFalar: (id) => abrirConversa(id),
+    aoEntrarSala: (sala) => {
+      if (sala === 'cofre' && G.estaDesbloqueada(estado, 'cofre') && !G.estaConcluida(estado, 'cofre')) {
+        telaFinal();
+        return;
+      }
+      avisarNoMapa(sala ? n('mapa.voceEsta', { sala: n(`salas.${sala}`) }) : n('mapa.corredor'));
     },
   });
-  tela._objetivo = objetivo;
-  tela._aviso = aviso;
-  atualizarMapa();
   mostrar('tela-mapa');
+  mundo.iniciar();
+  atualizarMapa();
   focarTitulo(tela);
 }
 
 function atualizarMapa() {
-  const tela = $('tela-mapa');
   const prox = proximoObjetivo();
-  if (tela._objetivo) {
-    tela._objetivo.textContent = prox ? `Próximo objetivo: ${n(`salas.${prox}`)}, ${n(`etapas.${prox}`)}` : '';
+  if (objetivoMapa) {
+    objetivoMapa.textContent = prox ? n('mapa.objetivo', { sala: n(`salas.${prox}`), etapa: n(`etapas.${prox}`) }) : '';
   }
-  if (mapa) mapa.atualizar();
+  if (mundo) mundo.atualizarLista();
   atualizarTopo();
 }
 
-// ---------- Etapas ----------
+function voltarAoMapa() {
+  mostrar('tela-mapa');
+  mundo.iniciar();
+  atualizarMapa();
+  mundo.focar();
+}
+
+// ---------- Conversas ----------
+
+function abrirConversa(npcId, forcado = null) {
+  if (conversaAberta) return;
+  const etapa = G.ETAPA_POR_NPC[npcId];
+  const tipo = forcado || G.roteiroPara(estado, npcId);
+  const bloco = dados.dialogos[npcId];
+  const roteiro = bloco[etapa] || {};
+  const passos = (tipo === 'bloqueado' ? bloco.bloqueado : roteiro[tipo]) || roteiro.concluido || [];
+  if (!passos.length) { if (forcado === 'encerramento') concluirTransicao(etapa); return; }
+  const encerramento = roteiro.encerramento || [];
+  const ramos = tipo === 'abertura' && G.QUIZ_POR_ETAPA[etapa]
+    ? { acerto: [...(roteiro.acerto || []), ...encerramento], erro: [...(roteiro.erro || []), ...encerramento] }
+    : {};
+  let concluiuAqui = false;
+  let abriuEtapa = false;
+  conversaAberta = true;
+
+  abrirCaixaDialogo(mundo.raizDialogo, {
+    nome: bloco.nome,
+    passos,
+    ramos,
+    vars: { nome: estado.nome },
+    quizzes: dados.quizzes,
+    modoDev: CONFIG.MODO_DESENVOLVIMENTO,
+    responder: (idQuiz, indice) => {
+      const q = dados.quizzes.find((x) => x.id === idQuiz);
+      const r = G.registrarQuiz(estado, etapa, indice, q.indiceCorreto);
+      concluiuAqui = true;
+      atualizarMapa();
+      return r.correto;
+    },
+    pista: (id) => {
+      const p = estado.pistasDef.find((x) => x.id === id);
+      G.limparFalaPendente(estado, npcId);
+      atualizarMapa();
+      return textoDaPista(estado, p);
+    },
+    resumo: () => T.acertosQuiz(estado.acertosQuiz),
+    acao: (nome) => {
+      if (nome === 'recepcao') {
+        G.registrarRecepcao(estado);
+        concluiuAqui = true;
+        atualizarMapa();
+        return;
+      }
+      abriuEtapa = true;
+      iniciarEtapa(etapa);
+    },
+    fim: () => {
+      conversaAberta = false;
+      if (abriuEtapa) return;
+      if (concluiuAqui || forcado === 'encerramento') { concluirTransicao(etapa); return; }
+      atualizarMapa();
+      mundo.focar();
+    },
+  });
+}
+
+// ---------- Etapas com tela própria (câmera e painel) ----------
 
 function encerrarEtapa() {
   if (limparEtapa) { limparEtapa(); limparEtapa = null; }
 }
 
-function contextoBase(id) {
-  return {
-    nome: estado.nome,
-    etapaId: id,
-    modoDev: CONFIG.MODO_DESENVOLVIMENTO,
-    avisoPrivacidade,
-    acertosTotal: () => estado.acertosQuiz,
-    sair: () => { encerrarEtapa(); concluirTransicao(id); },
-  };
+function aoSairDaEtapa(etapa) {
+  encerrarEtapa();
+  mostrar('tela-mapa');
+  mundo.iniciar();
+  atualizarMapa();
+  abrirConversa(G.NPC_POR_ETAPA[etapa], 'encerramento');
 }
 
 function iniciarEtapa(id) {
   if (!G.estaDesbloqueada(estado, id) || G.estaConcluida(estado, id)) return;
   encerrarEtapa();
-  etapaAtual = id;
-
-  if (id === 'recepcao') {
-    G.registrarRecepcao(estado);
-    atualizarTopo();
-    concluirTransicao(id);
-    return;
-  }
-  if (id === 'cofre') { telaFinal(); return; }
-
   const raiz = $('tela-etapa');
   limpar(raiz);
   mostrar('tela-etapa');
-  const base = contextoBase(id);
+  const base = { nome: estado.nome, etapaId: id, avisoPrivacidade, sair: () => aoSairDaEtapa(id) };
 
   if (id === 'seguranca') {
     limparEtapa = montarDesafio1(raiz, {
       ...base,
       registrar: () => { const delta = G.registrarDesafio1(estado); atualizarTopo(); return { delta }; },
     });
-  } else if (G.QUIZ_POR_ETAPA[id]) {
-    limparEtapa = montarQuiz(raiz, {
-      ...base,
-      registrar: (i, correta) => { const r = G.registrarQuiz(estado, id, i, correta); atualizarTopo(); return r; },
-    }, G.QUIZ_POR_ETAPA[id], dados.quizzes);
   } else if (id === 'reunioes' || id === 'atendimento') {
     limparEtapa = montarDesafioFoto(raiz, {
       ...base,
@@ -217,8 +301,8 @@ function iniciarEtapa(id) {
     limparEtapa = montarPainel(raiz, {
       ...base,
       semTempo: () => semTempo,
-      pistasLiberadas: () => G.pistasLiberadas(estado, dados.pistas),
-      fiosDescartados: () => G.fiosDescartados(estado, dados.pistas),
+      pistasDoCaderno: () => G.pistasDoCaderno(estado),
+      fiosDescartados: () => G.fiosDescartados(estado),
       ajudaUsada: () => estado.ajudaUsada,
       tentativasRestantes: () => G.tentativasRestantes(estado),
       pedirAjuda: () => { const r = G.pedirAjuda(estado); atualizarTopo(); return r; },
@@ -230,34 +314,26 @@ function iniciarEtapa(id) {
 // ---------- Transição narrativa ----------
 
 function concluirTransicao(id) {
-  if (!G.estaConcluida(estado, id)) { voltarAoMapa(id); return; }
   const tela = $('tela-transicao');
   limpar(tela);
   const texto = n(`transicao.${id}.texto`, { nome: estado.nome });
   tela.append(h('div', { class: 'painel-etapa transicao' },
     h('h1', { id: 'titulo-transicao' }, n(`transicao.${id}.titulo`)),
     h('p', { class: 'narrativa' }, texto),
-    h('button', { type: 'button', class: 'primario', onClick: () => voltarAoMapa(id) }, T.voltarMapa)));
+    h('button', { type: 'button', class: 'primario', onClick: voltarAoMapa }, T.voltarMapa)));
   mostrar('tela-transicao');
   focarTitulo(tela);
   narrar(texto);
   atualizarTopo();
 }
 
-function voltarAoMapa(id) {
-  etapaAtual = null;
-  mostrar('tela-mapa');
-  if (mapa) mapa.posicionarAbaixo(id);
-  atualizarMapa();
-  focarTitulo($('tela-mapa'));
-}
-
 // ---------- Tela final ----------
 
 function telaFinal() {
   G.concluirEtapa(estado, 'cofre');
+  if (mundo) mundo.parar();
   atualizarTopo();
-  const lista = salvarNoRanking(estado.nome, estado.pontos);
+  salvarNoRanking(estado.nome, estado.pontos);
   const des = G.desafiosConcluidos(estado);
   const tela = $('tela-final');
   limpar(tela);
@@ -283,18 +359,18 @@ function telaFinal() {
   focarTitulo(tela);
   narrar(`${n('final.titulo')} ${n('final.parabens', { nome: estado.nome })} ${T.pontuacaoTotal(estado.pontos)}`);
   tocarSom('ok');
-  void lista;
 }
 
 function jogarNovamente() {
   encerrarEtapa();
-  if (mapa) { mapa.destruir(); mapa = null; }
+  if (mundo) { mundo.destruir(); mundo = null; }
   estado = null;
+  conversaAberta = false;
   $('topo').hidden = true;
   telaBoasVindas(ultimoNome);
 }
 
-// ---------- Diálogos ----------
+// ---------- Diálogos modais ----------
 
 function avisoPrivacidade() {
   if (privacidadeAceita) return Promise.resolve(true);
@@ -371,18 +447,25 @@ function abrirRanking() {
 // ---------- Inicialização ----------
 
 async function carregar() {
-  const [narrativa, quizzes, pistas] = await Promise.all(
-    ['narrative', 'quizzes', 'clues'].map((nome) =>
-      fetch(`data/${nome}.json`, { cache: 'no-cache' }).then((r) => {
-        if (!r.ok) throw new Error(`${nome}: ${r.status}`);
-        return r.json();
-      })));
+  const nomes = ['narrative', 'quizzes', 'clues', 'map', 'dialogos'];
+  const [narrativa, quizzes, pistas, mapaJson, dialogos] = await Promise.all(nomes.map((nome) =>
+    fetch(`data/${nome}.json`, { cache: 'no-cache' }).then((r) => {
+      if (!r.ok) throw new Error(`${nome}: ${r.status}`);
+      return r.json();
+    })));
   definirNarrativa(narrativa);
-  dados = { quizzes, pistas };
+  const mapa = carregarMapa(mapaJson, G.ETAPAS, Object.values(G.NPC_POR_ETAPA));
+  const bib = await carregarAssets('assets/');
+  dados = { quizzes, pistas, dialogos, mapa, bib };
 }
 
 function ligarTopo() {
   $('btn-config').addEventListener('click', abrirConfig);
+  $('btn-caderno').addEventListener('click', () => {
+    if (!estado) return;
+    $('btn-caderno').classList.remove('novidade');
+    abrirCaderno($('dlg-caderno'), estado);
+  });
   const btn = $('btn-narracao');
   btn.addEventListener('click', () => {
     if (!narracaoDisponivel()) { anunciar('Seu navegador não oferece narração em áudio.'); return; }
@@ -392,6 +475,10 @@ function ligarTopo() {
     btn.setAttribute('aria-label', narracaoLigada ? 'Desativar narração em áudio' : 'Ativar narração em áudio');
     btn.textContent = narracaoLigada ? T.narracaoOn : T.narracaoOff;
   });
+  // ao fechar um modal, devolve o foco ao mapa
+  for (const id of ['dlg-config', 'dlg-equipe', 'dlg-ranking', 'dlg-caderno']) {
+    $(id).addEventListener('close', () => { if (mundo && !$('tela-mapa').hidden) mundo.focar(); });
+  }
 }
 
 async function iniciar() {
@@ -401,7 +488,9 @@ async function iniciar() {
   } catch (e) {
     const tela = $('tela-boas-vindas');
     limpar(tela);
-    tela.append(h('h1', { id: 'titulo-boas-vindas' }, 'Caça ao Tesouro Sicredi'), h('p', { class: 'erro', role: 'alert' }, T.erroCarga));
+    tela.append(h('h1', { id: 'titulo-boas-vindas' }, 'Caça ao Tesouro Sicredi'),
+      h('p', { class: 'erro', role: 'alert' }, T.erroCarga),
+      h('p', { class: 'nota' }, String(e.message || e)));
     return;
   }
   telaBoasVindas();

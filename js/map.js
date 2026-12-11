@@ -1,222 +1,216 @@
-// Mapa RPG em tiles: geometria (pura, testável) e visualização (DOM).
-import { h, limpar, movimentoReduzido } from './dom.js';
-import { T } from './i18n-pt.js';
+// Mapa isométrico: leitura e validação de data/map.json, regras de movimento e A*.
+// Módulo puro (sem DOM). O layout vem todo do JSON.
 
-export const COLUNAS = 25;
-export const LINHAS = 19;
-const SALA_W = 7;
-const SALA_H = 5;
-const ICONES = {
-  recepcao: '🛎️', seguranca: '🛡️', cooperativismo: '🤝', reunioes: '🪑', copa: '☕',
-  atendimento: '💬', csc: '🗂️', painel: '🔌', cofre: '🏆',
-};
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const chave = (x, y) => `${x},${y}`;
 
-// ---------- Geometria (sem DOM) ----------
+export function validarMapa(json, etapas, npcsEsperados) {
+  const erros = [];
+  const { largura: W, altura: H } = json;
+  const chao = json.camadas?.chao;
+  const alt = json.camadas?.altura;
+  if (!Array.isArray(chao) || chao.length !== H || chao.some((l) => l.length !== W)) erros.push(`camadas.chao deve ter ${H} linhas de ${W} caracteres`);
+  if (!Array.isArray(alt) || alt.length !== H || alt.some((l) => l.length !== W)) erros.push(`camadas.altura deve ter ${H} linhas de ${W} caracteres`);
+  if (erros.length) return erros;
 
-export function construirMapa(ordem) {
-  const grid = Array.from({ length: LINHAS }, () => Array(COLUNAS).fill('.'));
-  const salas = ordem.map((id, i) => {
-    const r = Math.floor(i / 3);
-    const c = i % 3;
-    const x0 = 1 + c * 8;
-    const y0 = 1 + r * 6;
-    for (let y = y0; y < y0 + SALA_H; y++) {
-      for (let x = x0; x < x0 + SALA_W; x++) {
-        const borda = x === x0 || x === x0 + SALA_W - 1 || y === y0 || y === y0 + SALA_H - 1;
-        grid[y][x] = borda ? '#' : ',';
-      }
-    }
-    const porta = { x: x0 + 3, y: y0 + SALA_H - 1 };
-    grid[porta.y][porta.x] = 'D';
-    return { id, x0, y0, w: SALA_W, h: SALA_H, porta, abaixo: { x: porta.x, y: porta.y + 1 } };
-  });
-  return { grid, salas };
+  const temChao = (x, y) => x >= 0 && y >= 0 && x < W && y < H && json.legenda[chao[y][x]] != null;
+  for (const linha of chao) for (const c of linha) if (!(c in json.legenda)) erros.push(`camadas.chao: símbolo sem legenda "${c}"`);
+
+  const ids = (json.salas || []).map((s) => s.id);
+  for (const e of etapas) if (!ids.includes(e)) erros.push(`salas: falta a sala "${e}"`);
+  for (const s of json.salas || []) {
+    const entradas = [...(json.escadas || []), ...(json.portas || [])].filter((g) => g.sala === s.id);
+    if (!entradas.length) erros.push(`salas.${s.id}: nenhuma escada ou porta leva a esta sala`);
+  }
+  for (const g of [...(json.escadas || []), ...(json.portas || [])]) {
+    if (!temChao(g.x, g.y)) erros.push(`entrada em (${g.x},${g.y}) sem chão`);
+    if (g.sala && !ids.includes(g.sala)) erros.push(`entrada em (${g.x},${g.y}) aponta para sala inexistente "${g.sala}"`);
+  }
+  for (const e of json.escadas || []) {
+    if (Math.abs(e.para - e.de) !== 1) erros.push(`escada em (${e.x},${e.y}) deve ligar níveis vizinhos`);
+  }
+  const npcIds = (json.npcs || []).map((n) => n.id);
+  for (const id of npcsEsperados) if (!npcIds.includes(id)) erros.push(`npcs: falta o NPC "${id}"`);
+  for (const n of json.npcs || []) {
+    const s = (json.salas || []).find((r) => r.id === n.sala);
+    const dentro = (p) => s && p.x >= s.x && p.y >= s.y && p.x < s.x + s.w && p.y < s.y + s.h;
+    if (!dentro(n)) erros.push(`npcs.${n.id}: fora da sala "${n.sala}"`);
+    if (!n.mesa || !dentro(n.mesa)) erros.push(`npcs.${n.id}: mesa ausente ou fora da sala`);
+  }
+  if (!json.inicio || !temChao(json.inicio.x, json.inicio.y)) erros.push('inicio: precisa estar sobre o chão');
+  return erros;
 }
 
-export function andavel(grid, x, y) {
-  if (y < 0 || y >= LINHAS || x < 0 || x >= COLUNAS) return false;
-  const t = grid[y][x];
-  return t === '.' || t === 'D';
+export function carregarMapa(json, etapas, npcsEsperados) {
+  const erros = validarMapa(json, etapas, npcsEsperados);
+  if (erros.length) throw new Error(`map.json inválido: ${erros.join('; ')}`);
+  const W = json.largura;
+  const H = json.altura;
+  const chao = json.camadas.chao.map((l) => [...l].map((c) => json.legenda[c]));
+  const alt = json.camadas.altura.map((l) => [...l].map((c) => (/\d/.test(c) ? Number(c) : 0)));
+  const escadas = new Map((json.escadas || []).map((e) => [chave(e.x, e.y), e]));
+  const salas = json.salas.map((s) => ({ ...s }));
+  const salaDoRetangulo = (x, y) => salas.find((s) => x >= s.x && y >= s.y && x < s.x + s.w && y < s.y + s.h);
+  const portas = new Map((json.portas || []).map((p) => {
+    // lado da porta: direção em que fica a sala
+    const lado = DIRS.find(([dx, dy]) => salaDoRetangulo(p.x + dx, p.y + dy)?.id === p.sala) || [0, -1];
+    return [chave(p.x, p.y), { ...p, lado }];
+  }));
+  const bloqueados = new Set();
+  const objetos = [];
+  for (const o of json.obstaculos || []) {
+    const w = o.w || 1;
+    const h = o.h || 1;
+    const bloqueia = o.bloqueia !== false;
+    for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) if (bloqueia) bloqueados.add(chave(o.x + dx, o.y + dy));
+    objetos.push({ ...o, w, h, bloqueia });
+  }
+  const npcs = json.npcs.map((n) => ({ ...n }));
+  for (const n of npcs) {
+    bloqueados.add(chave(n.x, n.y));
+    bloqueados.add(chave(n.mesa.x, n.mesa.y));
+  }
+  let zMax = 0;
+  for (const l of alt) for (const v of l) zMax = Math.max(zMax, v);
+  for (const e of escadas.values()) zMax = Math.max(zMax, e.para, e.de);
+  return {
+    largura: W, altura: H, tile: json.tile, chao, alt, escadas, portas, salas, npcs, objetos, bloqueados,
+    inicio: { ...json.inicio }, zMax,
+  };
 }
 
-// BFS pelos corredores. A porta só pode ser o destino final.
-export function caminho(grid, de, para) {
-  const chave = (p) => `${p.x},${p.y}`;
-  const veio = new Map([[chave(de), null]]);
-  const fila = [de];
-  while (fila.length) {
-    const atual = fila.shift();
+export function dentro(m, x, y) {
+  return x >= 0 && y >= 0 && x < m.largura && y < m.altura;
+}
+
+export function temChao(m, x, y) {
+  return dentro(m, x, y) && m.chao[y][x] != null;
+}
+
+export function alturaEm(m, x, y) {
+  return temChao(m, x, y) ? m.alt[y][x] : null;
+}
+
+export function entradaEm(m, x, y) {
+  const k = chave(x, y);
+  return m.escadas.get(k) || m.portas.get(k) || null;
+}
+
+// Sala em que o tile fica (mesmo retângulo e mesmo nível da sala).
+export function salaEm(m, x, y) {
+  if (!temChao(m, x, y)) return null;
+  const s = m.salas.find((r) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h);
+  return s && m.alt[y][x] === s.nivel ? s.id : null;
+}
+
+/**
+ * Motivo pelo qual não dá para entrar no tile, ou null se dá.
+ * liberada(salaId) diz se a etapa da sala está desbloqueada.
+ */
+export function motivoBloqueio(m, x, y, liberada) {
+  if (!temChao(m, x, y)) return 'vazio';
+  if (m.bloqueados.has(chave(x, y))) return 'obstaculo';
+  const g = entradaEm(m, x, y);
+  if (g && g.sala && !liberada(g.sala)) return 'trancada';
+  return null;
+}
+
+function niveis(m, x, y) {
+  const e = m.escadas.get(chave(x, y));
+  return e ? [e.de, e.para] : [m.alt[y][x]];
+}
+
+// Um passo de 1 tile nos 4 sentidos da grade.
+export function passoValido(m, a, b, liberada) {
+  if (Math.abs(a.x - b.x) + Math.abs(a.y - b.y) !== 1) return false;
+  if (motivoBloqueio(m, b.x, b.y, liberada)) return false;
+  const na = niveis(m, a.x, a.y);
+  const nb = niveis(m, b.x, b.y);
+  return na.some((z) => nb.includes(z));
+}
+
+// Altura usada para desenhar quem está no tile (na escada, o meio do caminho).
+export function alturaDesenho(m, x, y) {
+  const e = m.escadas.get(chave(x, y));
+  return e ? (e.de + e.para) / 2 : (alturaEm(m, x, y) ?? 0);
+}
+
+// A* com heurística de Manhattan. Devolve os passos (sem o início) ou null.
+export function caminho(m, de, para, liberada) {
+  if (de.x === para.x && de.y === para.y) return [];
+  if (motivoBloqueio(m, para.x, para.y, liberada)) return null;
+  const h = (p) => Math.abs(p.x - para.x) + Math.abs(p.y - para.y);
+  const aberto = [{ ...de, g: 0, f: h(de) }];
+  const veio = new Map([[chave(de.x, de.y), null]]);
+  const custo = new Map([[chave(de.x, de.y), 0]]);
+  while (aberto.length) {
+    let mi = 0;
+    for (let i = 1; i < aberto.length; i++) if (aberto[i].f < aberto[mi].f) mi = i;
+    const atual = aberto.splice(mi, 1)[0];
     if (atual.x === para.x && atual.y === para.y) {
       const rota = [];
-      for (let p = atual; p; p = veio.get(chave(p))) rota.unshift(p);
+      for (let k = chave(atual.x, atual.y); k; k = veio.get(k)) {
+        const [x, y] = k.split(',').map(Number);
+        rota.unshift({ x, y });
+      }
       return rota.slice(1);
     }
-    if (grid[atual.y][atual.x] === 'D' && !(de.x === atual.x && de.y === atual.y)) continue;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    for (const [dx, dy] of DIRS) {
       const p = { x: atual.x + dx, y: atual.y + dy };
-      if (!andavel(grid, p.x, p.y) || veio.has(chave(p))) continue;
-      veio.set(chave(p), atual);
-      fila.push(p);
+      if (!passoValido(m, atual, p, liberada)) continue;
+      const k = chave(p.x, p.y);
+      const g = atual.g + 1;
+      if (custo.has(k) && custo.get(k) <= g) continue;
+      custo.set(k, g);
+      veio.set(k, chave(atual.x, atual.y));
+      aberto.push({ ...p, g, f: g + h(p) });
     }
   }
   return null;
 }
 
-// ---------- Visualização ----------
-
-/**
- * opts: {
- *   ordem, nomeSala(id), status(id) -> 'bloqueada'|'liberada'|'concluida',
- *   aoEntrar(id, status), aviso(texto), ativo() -> bool
- * }
- */
-export function criarMapaView(container, opts) {
-  const { grid, salas } = construirMapa(opts.ordem);
-  let pos = { x: 0, y: 0 };
-  let timer = null;
-
-  const personagem = h('div', { class: 'personagem', 'aria-hidden': 'true' }, '🕵️');
-  const area = h('div', { class: 'mapa-area', role: 'img', 'aria-label': 'Mapa do escritório com nove salas' });
-  const elSalas = new Map();
-  const botoesLista = new Map();
-
-  for (const s of salas) {
-    const rotulo = h('span', { class: 'sala-rotulo' }, opts.nomeSala(s.id));
-    const icone = h('span', { class: 'sala-icone', 'aria-hidden': 'true' }, ICONES[s.id]);
-    const cadeado = h('span', { class: 'sala-cadeado', 'aria-hidden': 'true' }, '🔒');
-    const el = h('div', {
-      class: 'sala',
-      style: `--x:${s.x0};--y:${s.y0};--w:${s.w};--h:${s.h}`,
-      onClick: () => irPara(s.id),
-    }, icone, rotulo, cadeado);
-    const porta = h('div', { class: 'porta', style: `--x:${s.porta.x};--y:${s.porta.y}`, 'aria-hidden': 'true' });
-    area.append(el, porta);
-    elSalas.set(s.id, el);
-  }
-  area.append(personagem);
-
-  const lista = h('ul', { class: 'lista-salas', 'aria-label': T.listaSalas });
-  for (const s of salas) {
-    const b = h('button', { type: 'button', onClick: () => irPara(s.id) });
-    botoesLista.set(s.id, b);
-    lista.append(h('li', {}, b));
-  }
-
-  const dir = (rotulo, seta, dx, dy, cls) =>
-    h('button', { type: 'button', class: `dpad ${cls}`, 'aria-label': rotulo, onClick: () => { parar(); mover(dx, dy); } }, seta);
-  const dpad = h('div', { class: 'dpad-grade' },
-    dir('Mover para cima', '▲', 0, -1, 'cima'),
-    dir('Mover para a esquerda', '◀', -1, 0, 'esq'),
-    dir('Mover para a direita', '▶', 1, 0, 'dir'),
-    dir('Mover para baixo', '▼', 0, 1, 'baixo'));
-
-  limpar(container);
-  container.append(
-    h('div', { class: 'mapa-janela' }, area),
-    h('p', { class: 'dica' }, T.mapaAjuda),
-    dpad,
-    lista,
-  );
-
-  function desenharPos() {
-    personagem.style.setProperty('--x', pos.x);
-    personagem.style.setProperty('--y', pos.y);
-    if (personagem.scrollIntoView) personagem.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }
-
-  function atualizar() {
-    for (const s of salas) {
-      const st = opts.status(s.id);
-      const el = elSalas.get(s.id);
-      el.dataset.status = st;
-      const b = botoesLista.get(s.id);
-      const txt = { bloqueada: 'bloqueada', liberada: 'liberada', concluida: 'concluída' }[st];
-      const icone = { bloqueada: '🔒', liberada: '➡️', concluida: '✅' }[st];
-      limpar(b);
-      b.append(h('span', { 'aria-hidden': 'true' }, `${icone} `), `${opts.nomeSala(s.id)}`);
-      b.setAttribute('aria-label', `${opts.nomeSala(s.id)}, ${txt}`);
-      b.dataset.status = st;
+// Todos os tiles alcançáveis a partir de um ponto.
+export function alcancaveis(m, de, liberada) {
+  const vistos = new Set([chave(de.x, de.y)]);
+  const fila = [de];
+  while (fila.length) {
+    const a = fila.shift();
+    for (const [dx, dy] of DIRS) {
+      const p = { x: a.x + dx, y: a.y + dy };
+      const k = chave(p.x, p.y);
+      if (vistos.has(k) || !passoValido(m, a, p, liberada)) continue;
+      vistos.add(k);
+      fila.push(p);
     }
-    desenharPos();
   }
+  return vistos;
+}
 
-  function salaNaPorta(x, y) {
-    return salas.find((s) => s.porta.x === x && s.porta.y === y);
-  }
-
-  function passo(x, y) {
-    if (!andavel(grid, x, y)) return false;
-    const sala = salaNaPorta(x, y);
-    if (sala) {
-      const st = opts.status(sala.id);
-      if (st === 'bloqueada') {
-        opts.aviso(T.salaBloqueada(opts.nomeSala(sala.id)));
-        return false;
-      }
-      pos = { x, y };
-      desenharPos();
-      opts.aoEntrar(sala.id, st);
-      return false; // para qualquer caminhada em andamento
+// Tiles vizinhos (8 direções) de onde dá para falar com o NPC.
+export function tilesDeConversa(m, npc) {
+  const z = alturaEm(m, npc.x, npc.y);
+  const lista = [];
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      const x = npc.x + dx;
+      const y = npc.y + dy;
+      if (alturaEm(m, x, y) === z && !m.bloqueados.has(chave(x, y)) && !m.escadas.has(chave(x, y))) lista.push({ x, y });
     }
-    pos = { x, y };
-    desenharPos();
-    return true;
   }
+  return lista;
+}
 
-  function mover(dx, dy) {
-    return passo(pos.x + dx, pos.y + dy);
+// Caminho mais curto até algum tile de conversa do NPC.
+export function caminhoAteNpc(m, de, npc, liberada) {
+  let melhor = null;
+  for (const alvo of tilesDeConversa(m, npc)) {
+    const r = caminho(m, de, alvo, liberada);
+    if (r && (!melhor || r.length < melhor.length)) melhor = r;
   }
+  return melhor;
+}
 
-  function parar() {
-    if (timer) { clearInterval(timer); timer = null; }
-  }
-
-  function irPara(id) {
-    if (!opts.ativo()) return;
-    parar();
-    const sala = salas.find((s) => s.id === id);
-    const st = opts.status(id);
-    const alvo = st === 'bloqueada' ? sala.abaixo : sala.porta;
-    const rota = caminho(grid, pos, alvo);
-    if (!rota) return;
-    if (st === 'bloqueada') opts.aviso(T.salaBloqueada(opts.nomeSala(id)));
-    let i = 0;
-    const intervalo = movimentoReduzido() ? 20 : 90;
-    timer = setInterval(() => {
-      if (i >= rota.length) { parar(); return; }
-      const p = rota[i++];
-      const continua = passo(p.x, p.y);
-      if (!continua) parar();
-    }, intervalo);
-  }
-
-  function aoTeclar(ev) {
-    if (!opts.ativo() || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-    if (ev.target && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
-    if (document.querySelector('dialog[open]')) return;
-    const mapa = {
-      ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
-      w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0],
-    };
-    const m = mapa[ev.key] || mapa[ev.key.toLowerCase()];
-    if (!m) return;
-    ev.preventDefault();
-    parar();
-    mover(m[0], m[1]);
-  }
-  document.addEventListener('keydown', aoTeclar);
-
-  function posicionarAbaixo(id) {
-    const sala = salas.find((s) => s.id === id);
-    pos = { ...sala.abaixo };
-    desenharPos();
-  }
-
-  function destruir() {
-    parar();
-    document.removeEventListener('keydown', aoTeclar);
-  }
-
-  atualizar();
-  return { atualizar, irPara, mover, parar, posicionarAbaixo, destruir, posicao: () => ({ ...pos }) };
+export function npcEm(m, x, y) {
+  return m.npcs.find((n) => (n.x === x && n.y === y) || (n.mesa.x === x && n.mesa.y === y)) || null;
 }

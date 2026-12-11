@@ -17,6 +17,8 @@
     const igual = (a, b, m) => { if (!Object.is(a, b)) throw new Error(m || `esperado ${b}, obtido ${a}`); };
     const assert = {
       equal: igual,
+      ok(v, m) { if (!v) throw new Error(m || 'esperado verdadeiro'); },
+      match(s, re, m) { if (!re.test(s)) throw new Error(m || `${s} não casa com ${re}`); },
       deepEqual(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(m || `esperado ${JSON.stringify(b)}, obtido ${JSON.stringify(a)}`); },
       throws(fn, re) {
         try { fn(); } catch (e) { if (re && !re.test(e.message)) throw new Error(`mensagem inesperada: ${e.message}`); return; }
@@ -29,7 +31,7 @@
     const ul = document.getElementById('lista');
     for (const c of casos) {
       const li = document.createElement('li');
-      try { c.fn(); li.className = 'ok'; li.textContent = `OK: ${c.nome}`; }
+      try { await c.fn(); li.className = 'ok'; li.textContent = `OK: ${c.nome}`; }
       catch (e) { falhas++; li.className = 'falha'; li.textContent = `FALHA: ${c.nome}: ${e.message}`; }
       ul.append(li);
     }

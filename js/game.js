@@ -24,7 +24,19 @@ export const MAX_TENTATIVAS = 2;
 // Etapa de quiz -> número do quiz
 export const QUIZ_POR_ETAPA = Object.freeze({ cooperativismo: 1, copa: 2, csc: 3 });
 
-export function criarEstado(nome = '', agora = Date.now()) {
+// Etapa -> NPC responsável (o Cofre não tem NPC)
+export const NPC_POR_ETAPA = Object.freeze({
+  recepcao: 'helena', seguranca: 'otavio', cooperativismo: 'marta', reunioes: 'bruno',
+  copa: 'rafael', atendimento: 'camila', csc: 'ana', painel: 'estevao',
+});
+export const ETAPA_POR_NPC = Object.freeze(
+  Object.fromEntries(Object.entries(NPC_POR_ETAPA).map(([etapa, npc]) => [npc, etapa])));
+
+/**
+ * opcoes.pistas: definições de data/clues.json ({id, npc, disponivelApos, ...}).
+ */
+export function criarEstado(nome = '', opcoes = {}) {
+  const { agora = Date.now(), pistas = [] } = opcoes;
   return {
     nome,
     pontos: 0,
@@ -37,6 +49,9 @@ export function criarEstado(nome = '', agora = Date.now()) {
     tentativas: 0,
     desarmado: false,
     desarmeEncerrado: false,
+    pistasDef: pistas.map((p) => ({ ...p })),
+    caderno: [],
+    falaPendente: {},
     inicio: agora,
     fim: null,
     eventos: [],
@@ -75,6 +90,57 @@ export function concluirEtapa(e, id) {
   if (estaConcluida(e, id)) throw new Error(`Etapa já concluída: ${id}`);
   e.concluidas.push(id);
   if (id === 'cofre') e.fim = Date.now();
+  entregarPistas(e, id);
+}
+
+// ---- Pistas e caderno ----
+
+// Chamado ao concluir uma etapa: a pista vai para o caderno junto com a conclusão,
+// então não se perde se a conversa de encerramento for interrompida.
+function entregarPistas(e, etapa) {
+  for (const p of e.pistasDef) {
+    if (p.disponivelApos !== etapa) continue;
+    if (e.caderno.some((c) => c.id === p.id)) continue;
+    e.caderno.push({ id: p.id, npc: p.npc });
+    if (p.npc) e.falaPendente[p.npc] = 'pista';
+  }
+}
+
+export function pistasDoCaderno(e) {
+  return e.caderno.map((c) => e.pistasDef.find((p) => p.id === c.id)).filter(Boolean);
+}
+
+// Fios escurecidos automaticamente pelas pistas do caderno (só p1 e p2 descartam fios).
+export function fiosDescartados(e) {
+  const set = new Set();
+  for (const p of pistasDoCaderno(e)) (p.fiosDescartados || []).forEach((f) => set.add(f));
+  return [...set];
+}
+
+export function limparFalaPendente(e, npc) {
+  delete e.falaPendente[npc];
+}
+
+// ---- NPCs ----
+
+// 'novo' ("!"), 'concluido' ("✓") ou 'neutro' ("...")
+export function indicadorNpc(e, npc) {
+  const etapa = ETAPA_POR_NPC[npc];
+  if (!etapa) throw new Error(`NPC desconhecido: ${npc}`);
+  if (e.falaPendente[npc]) return 'novo';
+  if (estaConcluida(e, etapa)) return 'concluido';
+  if (estaDesbloqueada(e, etapa)) return 'novo';
+  return 'neutro';
+}
+
+// Qual roteiro do NPC deve tocar agora
+export function roteiroPara(e, npc) {
+  const etapa = ETAPA_POR_NPC[npc];
+  if (!etapa) throw new Error(`NPC desconhecido: ${npc}`);
+  if (!estaDesbloqueada(e, etapa)) return 'bloqueado';
+  if (!estaConcluida(e, etapa)) return 'abertura';
+  if (e.falaPendente[npc]) return 'encerramento';
+  return 'concluido';
 }
 
 export function progresso(e) {
@@ -164,19 +230,6 @@ export function cortarFio(e, fio) {
     concluirEtapa(e, 'painel');
   }
   return { resultado: 'erro', delta, encerrado, restantes: tentativasRestantes(e) };
-}
-
-// ---- Pistas ----
-
-export function pistasLiberadas(e, pistas) {
-  return pistas.filter((p) => estaConcluida(e, p.disponivelApos));
-}
-
-// Fios escurecidos automaticamente (só pistas 1 e 2 descartam fios).
-export function fiosDescartados(e, pistas) {
-  const set = new Set();
-  for (const p of pistasLiberadas(e, pistas)) (p.fiosDescartados || []).forEach((f) => set.add(f));
-  return [...set];
 }
 
 // ---- Resumo final ----
