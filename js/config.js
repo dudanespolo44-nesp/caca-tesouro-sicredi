@@ -6,7 +6,7 @@ export const CONFIG = Object.freeze({
 
   // PIN da "Área da equipe" (bônus de criatividade). Não é segurança real:
   // o jogo roda inteiro no navegador. Troque antes de usar em evento.
-  PIN_EQUIPE: '2468',
+  PIN_EQUIPE: '943654',
 
   NOME_MAX: 20,
   TEXTO_MIN: 10,
