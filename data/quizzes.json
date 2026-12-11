@@ -1,0 +1,47 @@
+[
+  {
+    "id": "q1",
+    "quiz": 1,
+    "status": "OK",
+    "pergunta": "Qual é a característica central de uma instituição financeira cooperativa como o Sicredi?",
+    "alternativas": [
+      "Os lucros pertencem a acionistas que não são clientes",
+      "As decisões e os resultados pertencem aos próprios associados",
+      "Os associados são donos da instituição",
+      "O governo é o controlador da instituição"
+    ],
+    "indiceCorreto": 2,
+    "feedbackAcerto": "Isso mesmo! No cooperativismo, quem é associado também é dono e participa das decisões.",
+    "feedbackErro": "Quase! Na cooperativa, os associados são os donos. A resposta correta é a C."
+  },
+  {
+    "id": "q2",
+    "quiz": 2,
+    "status": "PENDENTE_VALIDACAO",
+    "pergunta": "[PENDENTE] Pergunta do Quiz 2 (Outro Verde) a ser definida pela equipe Sicredi.",
+    "alternativas": [
+      "[PENDENTE] Alternativa A",
+      "[PENDENTE] Alternativa B",
+      "[PENDENTE] Alternativa C",
+      "[PENDENTE] Alternativa D"
+    ],
+    "indiceCorreto": 0,
+    "feedbackAcerto": "[PENDENTE] Feedback de acerto do Quiz 2.",
+    "feedbackErro": "[PENDENTE] Feedback de erro do Quiz 2."
+  },
+  {
+    "id": "q3",
+    "quiz": 3,
+    "status": "PENDENTE_VALIDACAO",
+    "pergunta": "[PENDENTE] Pergunta do Quiz 3 (Excelência CSC) a ser definida pela equipe Sicredi.",
+    "alternativas": [
+      "[PENDENTE] Alternativa A",
+      "[PENDENTE] Alternativa B",
+      "[PENDENTE] Alternativa C",
+      "[PENDENTE] Alternativa D"
+    ],
+    "indiceCorreto": 0,
+    "feedbackAcerto": "[PENDENTE] Feedback de acerto do Quiz 3.",
+    "feedbackErro": "[PENDENTE] Feedback de erro do Quiz 3."
+  }
+]

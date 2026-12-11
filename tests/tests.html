@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Testes: Caça ao Tesouro Sicredi</title>
+  <style>body{font-family:sans-serif;padding:1rem}.ok{color:#116611}.falha{color:#a00000;font-weight:bold}</style>
+</head>
+<body>
+  <h1>Testes unitários</h1>
+  <p id="resumo">Executando...</p>
+  <ul id="lista"></ul>
+  <script type="module">
+    import { registrarCasos } from './casos.mjs';
+
+    const casos = [];
+    const test = (nome, fn) => casos.push({ nome, fn });
+    const igual = (a, b, m) => { if (!Object.is(a, b)) throw new Error(m || `esperado ${b}, obtido ${a}`); };
+    const assert = {
+      equal: igual,
+      deepEqual(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(m || `esperado ${JSON.stringify(b)}, obtido ${JSON.stringify(a)}`); },
+      throws(fn, re) {
+        try { fn(); } catch (e) { if (re && !re.test(e.message)) throw new Error(`mensagem inesperada: ${e.message}`); return; }
+        throw new Error('deveria lançar erro');
+      },
+    };
+    registrarCasos(test, assert);
+
+    let falhas = 0;
+    const ul = document.getElementById('lista');
+    for (const c of casos) {
+      const li = document.createElement('li');
+      try { c.fn(); li.className = 'ok'; li.textContent = `OK: ${c.nome}`; }
+      catch (e) { falhas++; li.className = 'falha'; li.textContent = `FALHA: ${c.nome}: ${e.message}`; }
+      ul.append(li);
+    }
+    document.getElementById('resumo').textContent = `${casos.length - falhas} de ${casos.length} testes passaram.`;
+  </script>
+</body>
+</html>

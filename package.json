@@ -1,0 +1,11 @@
+{
+  "name": "caca-tesouro-sicredi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Jogo educativo de caça ao tesouro em um escritório (HTML, CSS e JS puros).",
+  "scripts": {
+    "start": "npx serve .",
+    "test": "node --test tests/"
+  }
+}

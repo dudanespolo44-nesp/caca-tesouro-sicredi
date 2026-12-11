@@ -1,0 +1,155 @@
+{
+  "boasVindas": {
+    "titulo": "Bem-vindo, caçador!",
+    "intro": "Há um tesouro escondido neste escritório. Para chegar até ele, você vai explorar as salas, enfrentar desafios, responder perguntas e, no fim, desarmar um painel. Cada sala só abre depois que a anterior for concluída. Boa caçada!"
+  },
+  "pergaminho": {
+    "titulo": "Desenrolando o mapa do tesouro...",
+    "dica": "Pressione Enter, Espaço ou Esc para pular."
+  },
+  "mapa": {
+    "titulo": "Mapa do escritório"
+  },
+  "salas": {
+    "recepcao": "Recepção",
+    "seguranca": "Segurança",
+    "cooperativismo": "Cooperativismo",
+    "reunioes": "Sala de Reuniões",
+    "copa": "Copa",
+    "atendimento": "Sala de Atendimento",
+    "csc": "Sala do CSC",
+    "painel": "Sala do Painel",
+    "cofre": "Cofre"
+  },
+  "etapas": {
+    "recepcao": "Boas-vindas",
+    "seguranca": "Desafio 1: credencial facial",
+    "cooperativismo": "Quiz 1: Sicredi",
+    "reunioes": "Desafio 2: gestão democrática",
+    "copa": "Quiz 2: Outro Verde",
+    "atendimento": "Desafio 3: interesse pela comunidade",
+    "csc": "Quiz 3: Excelência CSC",
+    "painel": "Desafio final: desarme dos fios",
+    "cofre": "Tela final"
+  },
+  "transicao": {
+    "recepcao": {
+      "titulo": "Recepção registrada",
+      "texto": "Olá, {nome}! A Recepção está registrada. Siga para a Segurança: sua credencial de caçador espera por você."
+    },
+    "seguranca": {
+      "titulo": "Credencial aceita",
+      "texto": "Credencial aceita. Antes de avançar, o painel da Sala de Cooperativismo exige uma senha."
+    },
+    "cooperativismo": {
+      "titulo": "Senha aceita",
+      "texto": "Senha aceita! Na Sala de Reuniões, a ata da última assembleia sumiu. Vá até lá e registre uma testemunha."
+    },
+    "reunioes": {
+      "titulo": "Testemunha registrada",
+      "texto": "Testemunha registrada. A porta da Copa pede outra senha. Siga até lá."
+    },
+    "copa": {
+      "titulo": "Senha aceita",
+      "texto": "Senha aceita! Na Sala de Atendimento, um mapa rasgado espera por alguém que o complete."
+    },
+    "atendimento": {
+      "titulo": "Mapa completo",
+      "texto": "O mapa foi remendado. A Sala do CSC guarda a última senha."
+    },
+    "csc": {
+      "titulo": "Última senha aceita",
+      "texto": "Última senha aceita. O painel de desarme na Sala do Painel é o último obstáculo antes do cofre."
+    },
+    "painel": {
+      "titulo": "Painel encerrado",
+      "texto": "O caminho até o Cofre está livre. Siga em frente, {nome}."
+    },
+    "cofre": {
+      "titulo": "Tesouro encontrado",
+      "texto": "Você chegou ao Cofre."
+    }
+  },
+  "desafio1": {
+    "titulo": "Segurança: credencial de caçador",
+    "alertaTitulo": "ACESSO RESTRITO",
+    "alertaSubtitulo": "Identidade não reconhecida",
+    "instrucao": "Para continuar, gere a sua credencial de caçador. Ative a câmera, posicione o rosto dentro da moldura e aguarde a contagem.",
+    "simulacao": "Isto é uma simulação visual. Nenhuma imagem é analisada, guardada ou enviada, e nenhum rosto é reconhecido.",
+    "guia": "Posicione o rosto dentro do círculo",
+    "scan": ["Mapeando traços...", "Gerando credencial...", "Verificando..."],
+    "sucesso": "Credencial gerada com sucesso, {nome}! Bem-vindo à equipe de segurança do escritório.",
+    "fallback": "Sem câmera? Sem problema. Um agente de segurança pode registrar sua credencial manualmente.",
+    "cameraAtiva": "Câmera ativa."
+  },
+  "privacidade": {
+    "titulo": "Aviso de privacidade",
+    "texto": "A câmera é usada só durante a atividade. A imagem fica apenas na memória deste navegador, não é enviada para ninguém, não é gravada em disco e é apagada ao sair da etapa. Fotografe outra pessoa somente com a permissão dela.",
+    "aceitar": "Entendi"
+  },
+  "foto": {
+    "checklistTitulo": "Antes de fotografar",
+    "checklistAviso": "Marque as duas caixas para liberar a câmera.",
+    "item1": "Pedi permissão para fotografar.",
+    "item2": "A pessoa concordou.",
+    "liberarCamera": "Liberar câmera",
+    "capturaTitulo": "Capture a foto",
+    "capturaDica": "A foto fica só na memória e some quando você sair desta etapa.",
+    "cameraFalhou": "Não foi possível usar a câmera. Você pode seguir pelo caminho alternativo, sem foto.",
+    "descreva": "Descreva em uma frase por que essa pessoa representa {pilar}.",
+    "conclusaoFoto": "Registro concluído, {nome}!",
+    "conclusaoAlternativo": "Resposta registrada, {nome}!",
+    "alternativoTitulo": "Caminho alternativo (sem foto)",
+    "alternativoIntro": "Sem problema. Responda a uma pergunta de cultura cooperativa no lugar da foto."
+  },
+  "desafio2": {
+    "titulo": "Sala de Reuniões: a ata sumiu",
+    "missao": "A ata da assembleia desapareceu! Para refazer o registro, encontre uma pessoa que represente a gestão democrática (uma pessoa, um voto) e registre-a como testemunha.",
+    "pilar": "Gestão democrática",
+    "pilarFrase": "a gestão democrática",
+    "alternativoPergunta": "Em uma frase, o que significa \"uma pessoa, um voto\" para você?"
+  },
+  "desafio3": {
+    "titulo": "Sala de Atendimento: o mapa rasgado",
+    "missao": "O mapa do tesouro foi rasgado! Encontre uma pessoa que contribui com a comunidade para completar a peça que falta.",
+    "pilar": "Interesse pela comunidade",
+    "pilarFrase": "o interesse pela comunidade",
+    "perguntaExtra": "Como essa pessoa contribui para a comunidade?",
+    "alternativoPergunta": "Em uma frase, que ação você faria para ajudar a comunidade ao seu redor?"
+  },
+  "quiz": {
+    "instrucao": "Responda para liberar o caminho.",
+    "pontosAcerto": "+100 pontos",
+    "erroSemPontos": "0 ponto, mas você segue em frente."
+  },
+  "painel": {
+    "titulo": "Sala do Painel: desarme os fios",
+    "avisoTitulo": "Aviso de conteúdo",
+    "avisoTexto": "Se você cortar o fio errado, haverá uma explosão em desenho animado, com efeitos visuais e sonoros. Não há imagens violentas nem flashes intensos. Com a opção de movimento reduzido ligada, a animação fica parada.",
+    "instrucao": "Quatro fios, uma saída. Use as pistas, escolha um fio e corte. Você tem duas tentativas.",
+    "acerto": "Painel desarmado! O cofre se abre.",
+    "erro": "Boom! O escritório foi pelos ares, mas a equipe de reconstrução já está a caminho. Tente de novo.",
+    "erroFinal": "Boom! O escritório foi pelos ares, mas a equipe de reconstrução já está a caminho. As tentativas acabaram, mas o caminho até o cofre está liberado, sem o bônus de desarme.",
+    "explosaoAlt": "Desenho animado de uma explosão com a palavra BOOM",
+    "pistasTitulo": "Pistas",
+    "pistaParcialDica": "Pista incompleta. Peça ajuda para ver a pista inteira."
+  },
+  "fios": {
+    "vermelho": { "nome": "Vermelho", "etiqueta": "Decide quem tem mais capital" },
+    "azul": { "nome": "Azul", "etiqueta": "Resultados vão para investidores de fora" },
+    "amarelo": { "nome": "Amarelo", "etiqueta": "Cada associado tem um voto" },
+    "verde": { "nome": "Verde", "etiqueta": "O voto depende do valor da cota" }
+  },
+  "final": {
+    "titulo": "O cofre se abriu!",
+    "parabens": "Parabéns, {nome}! Você encontrou o tesouro escondido no escritório.",
+    "salvoRanking": "Sua pontuação foi salva no ranking deste dispositivo."
+  },
+  "equipe": {
+    "titulo": "Área da equipe",
+    "intro": "Use apenas com a equipe organizadora. Digite o PIN para conceder o bônus de criatividade."
+  },
+  "config": {
+    "titulo": "Configurações"
+  }
+}

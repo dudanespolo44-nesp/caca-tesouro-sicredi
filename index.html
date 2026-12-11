@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <title>Caça ao Tesouro Sicredi</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="link-pular" href="#principal">Pular para o conteúdo</a>
+
+  <header id="topo" class="topo" hidden>
+    <span class="topo-item" id="topo-nome"></span>
+    <span class="topo-item" id="topo-pontos" aria-live="polite"></span>
+    <span class="topo-item" id="topo-progresso"></span>
+    <span class="topo-botoes">
+      <button type="button" id="btn-narracao" aria-pressed="false" aria-label="Ativar narração em áudio">🔇 Narração</button>
+      <button type="button" id="btn-config" aria-label="Abrir configurações">⚙ Configurações</button>
+    </span>
+  </header>
+
+  <main id="principal" tabindex="-1">
+    <noscript><p>Este jogo precisa de JavaScript para funcionar.</p></noscript>
+    <section id="tela-boas-vindas" class="tela" aria-labelledby="titulo-boas-vindas"></section>
+    <section id="tela-pergaminho" class="tela" hidden aria-labelledby="titulo-pergaminho"></section>
+    <section id="tela-mapa" class="tela" hidden aria-labelledby="titulo-mapa"></section>
+    <section id="tela-etapa" class="tela" hidden></section>
+    <section id="tela-transicao" class="tela" hidden aria-labelledby="titulo-transicao"></section>
+    <section id="tela-final" class="tela" hidden aria-labelledby="titulo-final"></section>
+  </main>
+
+  <div id="avisos" class="sr-only" role="status" aria-live="polite"></div>
+
+  <dialog id="dlg-config" aria-labelledby="dlg-config-titulo"></dialog>
+  <dialog id="dlg-privacidade" aria-labelledby="dlg-priv-titulo"></dialog>
+  <dialog id="dlg-equipe" aria-labelledby="dlg-equipe-titulo"></dialog>
+  <dialog id="dlg-ranking" aria-labelledby="dlg-rank-titulo"></dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
