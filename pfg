@@ -1,0 +1,2 @@
+git push origin main
+git add -A e git commit -m "Versão 2" e depois o push.
