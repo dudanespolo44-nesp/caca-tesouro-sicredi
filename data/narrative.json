@@ -25,7 +25,8 @@
       "SO": "Andar para baixo, à esquerda",
       "NO": "Andar para cima, à esquerda"
     },
-    "conversar": "Conversar"
+    "conversar": "Conversar com quem está ao seu lado",
+    "falar": "Falar"
   },
   "salas": {
     "recepcao": "Recepção",

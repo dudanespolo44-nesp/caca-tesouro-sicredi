@@ -11,6 +11,7 @@ import { abrirCaderno, textoDaPista } from './caderno.js';
 import { montarDesafio1, montarDesafioFoto } from './camera.js';
 import { montarPainel } from './wires.js';
 import { lerRanking, salvarNoRanking, rankingEmMemoria } from './storage.js';
+import { spritePixel } from './pixel.js';
 
 const $ = (id) => document.getElementById(id);
 const TELAS = ['tela-boas-vindas', 'tela-pergaminho', 'tela-mapa', 'tela-etapa', 'tela-transicao', 'tela-final'];
@@ -92,6 +93,8 @@ function telaBoasVindas(nomeInicial = '') {
   const erro = h('p', { id: 'erro-nome', class: 'erro', role: 'alert' });
   limpar(tela);
   tela.append(h('div', { class: 'painel-etapa boas-vindas' },
+    h('p', { class: 'subtitulo-jogo' }, 'Caça ao Tesouro Sicredi'),
+    spritePixel('bau', 6),
     h('h1', { id: 'titulo-boas-vindas' }, n('boasVindas.titulo')),
     h('p', {}, n('boasVindas.intro')),
     h('form', {
@@ -145,7 +148,7 @@ function telaPergaminho() {
   tela.append(h('div', { class: 'pergaminho-cena' },
     h('h1', { id: 'titulo-pergaminho' }, n('pergaminho.titulo')),
     h('div', { class: 'pergaminho', style: `--dur:${CONFIG.DURACAO_PERGAMINHO_MS}ms`, 'aria-hidden': 'true' },
-      h('div', { class: 'pergaminho-folha' }, '🗺️ ✖')),
+      spritePixel('mapa', 10)),
     h('p', { class: 'nota' }, n('pergaminho.dica')),
     h('button', { type: 'button', class: 'secundario', onClick: fim }, T.pularPergaminho)));
   mostrar('tela-pergaminho');
@@ -162,7 +165,9 @@ function telaMapa() {
   objetivoMapa = h('p', { class: 'objetivo' });
   avisoMapa = h('p', { class: 'mapa-aviso', role: 'status', 'aria-live': 'polite' });
   const corpo = h('div', { class: 'mapa-corpo' });
-  tela.append(h('h1', { id: 'titulo-mapa', class: 'titulo-mapa' }, n('mapa.titulo')), objetivoMapa, avisoMapa, corpo);
+  tela.append(
+    h('div', { class: 'mapa-cabecalho' }, h('h1', { id: 'titulo-mapa', class: 'titulo-mapa' }, n('mapa.titulo')), objetivoMapa),
+    avisoMapa, corpo);
 
   if (mundo) mundo.destruir();
   mundo = criarMundo(corpo, {
@@ -337,12 +342,16 @@ function telaFinal() {
   const des = G.desafiosConcluidos(estado);
   const tela = $('tela-final');
   limpar(tela);
-  const moedas = Array.from({ length: 20 }, (_, i) =>
-    h('span', { class: 'moeda', 'aria-hidden': 'true', style: `--i:${i};--esq:${(i * 37) % 100}%` }, '🪙'));
+  const moedas = Array.from({ length: 16 }, (_, i) => {
+    const m = spritePixel('moeda', 4, 'moeda');
+    m.style.setProperty('--i', i);
+    m.style.setProperty('--esq', `${(i * 37) % 92}%`);
+    return m;
+  });
   tela.append(h('div', { class: 'painel-etapa final' },
     h('div', { class: 'cofre-cena', 'aria-hidden': 'true' },
       h('div', { class: 'brilho' }),
-      h('div', { class: 'cofre' }, h('span', { class: 'cofre-porta' }, '🔓'), h('span', { class: 'cofre-tesouro' }, '👑')),
+      h('div', { class: 'cofre' }, spritePixel('bauAberto', 7)),
       h('div', { class: 'chuva-moedas' }, moedas)),
     h('h1', { id: 'titulo-final' }, n('final.titulo')),
     h('p', { class: 'narrativa' }, n('final.parabens', { nome: estado.nome })),

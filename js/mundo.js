@@ -52,12 +52,34 @@ export function criarMundo(container, opts) {
   const canvas = h('canvas', { class: 'mapa-canvas', role: 'img', 'aria-label': n('mapa.canvasRotulo'), tabindex: '0' });
   const ctx = canvas.getContext('2d');
   const raizDialogo = h('div', { class: 'dialogo-raiz', hidden: true });
-  const janela = h('div', { class: 'mapa-janela' }, canvas, raizDialogo);
 
+  // Botões de direção: andam enquanto ficam pressionados (toque ou mouse).
+  // O clique pelo teclado (Enter/Espaço no botão) dá um passo.
+  let repeticao = null;
+  function soltar() {
+    if (repeticao) { clearInterval(repeticao); repeticao = null; }
+    for (const b of dpad.querySelectorAll('.pressionado')) b.classList.remove('pressionado');
+  }
+  function botaoDirecao(d, seta, cls) {
+    const b = h('button', { type: 'button', class: `dpad ${cls}`, 'aria-label': n(`mapa.direcoes.${d}`) }, seta);
+    b.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      soltar();
+      b.classList.add('pressionado');
+      andarDirecao(d);
+      repeticao = setInterval(() => andarDirecao(d), CONFIG.PASSO_MS);
+    });
+    for (const tipo of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(tipo, soltar);
+    b.addEventListener('click', (ev) => { if (ev.detail === 0) andarDirecao(d); });
+    b.addEventListener('contextmenu', (ev) => ev.preventDefault());
+    return b;
+  }
   const dpad = h('div', { class: 'dpad-grade', role: 'group', 'aria-label': 'Movimento' },
-    ...[['NO', '↖', 'esq-cima'], ['NE', '↗', 'dir-cima'], ['SO', '↙', 'esq-baixo'], ['SE', '↘', 'dir-baixo']].map(([d, seta, cls]) =>
-      h('button', { type: 'button', class: `dpad ${cls}`, 'aria-label': n(`mapa.direcoes.${d}`), onClick: () => andarDirecao(d) }, seta)),
-    h('button', { type: 'button', class: 'dpad centro', 'aria-label': n('mapa.conversar'), onClick: () => interagir() }, '💬'));
+    botaoDirecao('NO', '↖', 'esq-cima'), botaoDirecao('NE', '↗', 'dir-cima'),
+    botaoDirecao('SO', '↙', 'esq-baixo'), botaoDirecao('SE', '↘', 'dir-baixo'));
+  const falar = h('button', { type: 'button', class: 'botao-falar', 'aria-label': n('mapa.conversar'), onClick: () => interagir() }, n('mapa.falar'));
+  const controles = h('div', { class: 'controles-toque' }, dpad, falar);
+  const janela = h('div', { class: 'mapa-janela' }, canvas, raizDialogo, controles);
 
   const lista = h('ul', { class: 'lista-salas', 'aria-label': n('mapa.listaSalas') });
   const botoes = new Map();
@@ -66,10 +88,15 @@ export function criarMundo(container, opts) {
     botoes.set(s.id, b);
     lista.append(h('li', {}, b));
   }
+  const extra = h('details', { class: 'mapa-extra' },
+    h('summary', {}, n('mapa.listaSalas')),
+    h('p', { class: 'dica' }, n('mapa.ajuda')),
+    lista);
+  // No computador, a lista já começa aberta.
+  if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) extra.open = true;
 
   limpar(container);
-  container.append(janela, h('p', { class: 'dica' }, n('mapa.ajuda')), dpad,
-    h('h2', { class: 'subtitulo' }, n('mapa.listaSalas')), lista);
+  container.append(janela, extra);
 
   // ---------- Tamanho e escala ----------
 
@@ -318,6 +345,7 @@ export function criarMundo(container, opts) {
   }
 
   function parar() {
+    soltar();
     if (raf) cancelAnimationFrame(raf);
     raf = null;
     fila = [];
@@ -333,7 +361,7 @@ export function criarMundo(container, opts) {
 
   function atualizarLista() {
     const rotulos = { bloqueada: 'bloqueada', liberada: 'liberada', concluida: 'concluída' };
-    const icones = { bloqueada: '🔒', liberada: '➡️', concluida: '✅' };
+    const icones = { bloqueada: '■', liberada: '▶', concluida: '✓' };
     for (const s of m.salas) {
       const st = opts.status(s.id);
       const b = botoes.get(s.id);

@@ -4,7 +4,7 @@ import { resolverAsset, desenharQuadro } from './assets.js';
 import { alturaEm, temChao } from './map.js';
 
 const COR = {
-  fundo: '#1b2030',
+  fundo: '#000000',
   pedra: ['#9a958a', '#6f6a61', '#5b5750'],
   madeira: ['#b98a56', '#7a5634', '#6a4a2c'],
   ouro: ['#d9b44a', '#9c7c25', '#86691d'],
@@ -387,7 +387,7 @@ function desenharIndicador(ctx, cena, npc, anim) {
     return;
   }
   const f = cena.fonte;
-  ctx.font = `bold ${f}px system-ui, sans-serif`;
+  ctx.font = `bold ${f}px ui-monospace, Consolas, monospace`;
   const largura = Math.max(f + 6, Math.ceil(ctx.measureText(estilo.simbolo).width) + 8);
   const altura = f + 6;
   const x = Math.round(c[0] - largura / 2);
@@ -405,7 +405,7 @@ function desenharRotulo(ctx, cena, sala) {
   const [rx, ry] = sala.rotulo || [sala.x + sala.w / 2, sala.y + sala.h - 1];
   const c = p(cena.t, rx, ry, sala.nivel, -6);
   const texto = cena.nomeSala(sala.id);
-  ctx.font = `bold ${cena.fonte}px system-ui, sans-serif`;
+  ctx.font = `bold ${cena.fonte}px ui-monospace, Consolas, monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const w = Math.ceil(ctx.measureText(texto).width) + 8;

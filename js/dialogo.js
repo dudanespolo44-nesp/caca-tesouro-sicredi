@@ -161,7 +161,7 @@ export function abrirCaixaDialogo(raiz, opts) {
     } else if (p.pista) {
       const texto = opts.pista(p.pista);
       falado = `${n('dialogo.pistaAnotada')} ${texto}`;
-      corpo.append(h('p', { class: 'pista-entregue' }, h('span', { 'aria-hidden': 'true' }, '📓 '), n('dialogo.pistaAnotada'), ' ', h('em', {}, texto)));
+      corpo.append(h('p', { class: 'pista-entregue' }, h('span', { 'aria-hidden': 'true' }, '▶ '), n('dialogo.pistaAnotada'), ' ', h('em', {}, texto)));
       foco = botaoContinuar();
     } else if (p.resumoQuiz) {
       falado = opts.resumo();

@@ -81,7 +81,7 @@ export function montarDesafio1(raiz, ctx) {
     exibir(raiz, 'alerta-vermelho',
       h('h2', {}, n('desafio1.titulo')),
       h('div', { class: 'faixa-alerta', role: 'alert' },
-        h('strong', {}, `⛔ ${n('desafio1.alertaTitulo')}`),
+        h('strong', {}, `■ ${n('desafio1.alertaTitulo')} ■`),
         h('span', {}, n('desafio1.alertaSubtitulo'))),
       h('p', {}, n('desafio1.instrucao')),
       h('p', { class: 'nota' }, n('desafio1.simulacao')),
@@ -160,7 +160,7 @@ export function montarDesafio1(raiz, ctx) {
     const msg = n('desafio1.sucesso', { nome: ctx.nome });
     exibir(raiz, 'sucesso',
       h('h2', {}, n('desafio1.titulo')),
-      h('p', { role: 'status' }, '✅ ', msg),
+      h('p', { role: 'status' }, '✓ ', msg),
       h('p', { class: 'pontos-ganhos' }, T.ganhou(delta)),
       h('button', { type: 'button', class: 'primario', onClick: () => ctx.sair() }, T.continuar));
     narrar(msg);
@@ -340,7 +340,7 @@ export function montarDesafioFoto(raiz, ctx, etapaId) {
     const msg = n(via === 'foto' ? 'foto.conclusaoFoto' : 'foto.conclusaoAlternativo', { nome: ctx.nome });
     exibir(raiz, 'sucesso',
       h('h2', {}, n(`${chave}.titulo`)),
-      h('p', { role: 'status' }, '✅ ', msg),
+      h('p', { role: 'status' }, '✓ ', msg),
       h('p', { class: 'pontos-ganhos' }, T.ganhou(delta)),
       via === 'foto' && chave === 'desafio2'
         ? h('p', { class: 'nota' }, 'O bônus de criatividade (+50) é atribuído manualmente pela equipe.')

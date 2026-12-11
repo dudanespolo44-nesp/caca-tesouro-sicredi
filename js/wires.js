@@ -2,6 +2,7 @@
 import { h, limpar, focarTitulo, anunciar, narrar, tocarSom } from './dom.js';
 import { T, n } from './i18n-pt.js';
 import { CONFIG } from './config.js';
+import { spritePixel } from './pixel.js';
 
 const FIOS = ['vermelho', 'azul', 'amarelo', 'verde'];
 
@@ -165,7 +166,7 @@ export function montarPainel(raiz, ctx) {
     limpar(raiz);
     raiz.append(h('div', { class: 'painel-etapa sucesso' },
       h('h2', {}, n('painel.titulo')),
-      h('p', { role: 'status' }, '✅ ', texto),
+      h('p', { role: 'status' }, '✓ ', texto),
       h('p', { class: 'pontos-ganhos' }, T.ganhou(delta)),
       h('button', { type: 'button', class: 'primario', onClick: () => ctx.sair() }, T.continuar)));
     focarTitulo(raiz);
@@ -180,7 +181,7 @@ export function montarPainel(raiz, ctx) {
     raiz.append(h('div', { class: 'painel-etapa erro-painel' },
       h('h2', {}, n('painel.titulo')),
       h('div', { class: 'explosao', role: 'img', 'aria-label': n('painel.explosaoAlt') },
-        h('span', { class: 'explosao-nuvem', 'aria-hidden': 'true' }, '💥'),
+        spritePixel('boom', 12),
         h('span', { class: 'explosao-texto', 'aria-hidden': 'true' }, 'BOOM!')),
       h('p', { role: 'status' }, texto),
       h('p', { class: 'pontos-ganhos' }, T.ganhou(r.delta)),
